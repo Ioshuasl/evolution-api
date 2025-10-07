@@ -7,6 +7,8 @@ Aplicação com funções flexíveis e configuradas para consumir a Evolution AP
 ## Funcionalidades
 
 - Função para envio de mensagens no whatsapp
+- Checagem de todas as instâncias
+- Conexão das instâncias através de qrcode
 
 
 ## Estrutura de pastas
@@ -15,7 +17,13 @@ Aplicação com funções flexíveis e configuradas para consumir a Evolution AP
 └── 📁evolution-api
     └── 📁src
         └── 📁functions
-            ├── sendMessageWhatsapp.js
+    └── 📁Instances
+        └── 📁fetchInstances
+            ├── fetchInstances.js
+        └── 📁InstanceConnect
+            ├── instanceConect.js
+    └── 📁sendMessage
+        └── sendMessageWhatsapp.js
     ├── .env
     ├── .gitignore
     ├── index.js
