@@ -1,53 +1,57 @@
 import axios from "axios";
 
 /**
- * Envia uma ou várias mensagens via API WhatsApp (Evolution API)
- * 
- * @param {string} url - URL base da API (ex: https://seu-dominio.com)
+ * Envia uma ou várias mensagens para um ou vários números via Evolution API
+ *
+ * @param {string} url - URL base da API
  * @param {string} instanceName - Nome da instância
  * @param {string} apikey - Chave da API
- * @param {string} numero - Número do destinatário (ex: 5511999999999)
- * @param {string[]} mensagens - Array de mensagens que serão enviadas
- * @param {number|null} delay - Tempo em milissegundos entre cada mensagem (se null, será 0)
+ * @param {string|string[]} numeros - Número único ou lista de números
+ * @param {string|string[]} mensagens - Mensagem única ou lista de mensagens
+ * @param {number} delay - Delay entre mensagens em milissegundos
  */
-export async function sendMessageWhatsapp(url, instanceName, apikey, numero, mensagens, delay = 0) {
-  if (!Array.isArray(mensagens) || mensagens.length === 0) {
-    console.log(mensagens)
-    console.error("O parâmetro 'mensagens' deve ser um array com pelo menos uma mensagem.");
-    return;
-  }
+export async function sendMessageWhatsapp(url, instanceName, apikey, numeros, mensagens, delay = 0) {
+  
+  // Normaliza número(s)
+  const listaNumeros = Array.isArray(numeros) ? numeros : [numeros];
+
+  // Normaliza mensagem(ns)
+  const listaMensagens = Array.isArray(mensagens) ? mensagens : [mensagens];
 
   const endpoint = `${url}/message/sendText/${instanceName}`;
-  const tempoDelay = delay ?? 0; // Caso seja null, vira 0
 
-  for (let i = 0; i < mensagens.length; i++) {
-    const message = mensagens[i];
+  for (const numero of listaNumeros) {
 
-    try {
-      const response = await axios.post(
-        endpoint,
-        {
-          number: numero,
-          text: message,
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-            apikey: apikey,
+    console.log(`\n📨 Enviando mensagens para: ${numero}`);
+
+    for (let i = 0; i < listaMensagens.length; i++) {
+      const message = listaMensagens[i];
+
+      try {
+        const response = await axios.post(
+          endpoint,
+          {
+            number: numero,
+            text: message,
           },
+          {
+            headers: {
+              "Content-Type": "application/json",
+              apikey: apikey,
+            },
+          }
+        );
+
+        console.log(`   ✔️ Mensagem enviada (${i + 1}/${listaMensagens.length}) para ${numero}`);
+        console.log(`      ID: ${response.data?.messageId}`);
+
+        if (i < listaMensagens.length - 1 && delay > 0) {
+          await new Promise((resolve) => setTimeout(resolve, delay));
         }
-      );
 
-      console.log(`✅ Mensagem ${i + 1}/${mensagens.length} enviada com sucesso!`);
-      console.log(response.data);
-
-      // Se houver mais mensagens e delay for maior que 0, aguarda o tempo definido
-      if (i < mensagens.length - 1 && tempoDelay > 0) {
-        await new Promise((resolve) => setTimeout(resolve, tempoDelay));
+      } catch (error) {
+        console.error(`   ❌ Erro ao enviar para ${numero}:`, error.response?.data || error.message);
       }
-
-    } catch (error) {
-      console.error(`❌ Erro ao enviar a mensagem ${i + 1}:`, error.response?.data || error.message);
     }
   }
 }
